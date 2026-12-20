@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Agora — Philosophy Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+Devanagari:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Design tokens follow DESIGN.md (Apple). One blue accent, weights 300/400/600/700 only, one shadow (portraits). */
+:root{
+  --primary:#0066cc;--primary-focus:#0071e3;--primary-on-dark:#2997ff;
+  --canvas:#ffffff;--parchment:#f5f5f7;--pearl:#fafafc;
+  --tile1:#272729;--tile2:#2a2a2c;--black:#000000;--chip:rgba(210,210,215,.64);
+  --ink:#1d1d1f;--on-dark:#ffffff;--muted-dark:#cccccc;--ink80:#333333;--ink48:#7a7a7a;
+  --divider:#f0f0f0;--hairline:#e0e0e0;--hair-soft:rgba(0,0,0,.08);
+  --shadow:rgba(0,0,0,.22) 3px 5px 30px 0;
+  --text:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,'Noto Sans Devanagari',system-ui,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,'Noto Sans Devanagari',system-ui,sans-serif;
+  --fs:1.2rem;--ease:cubic-bezier(.22,.61,.36,1);--gnav:44px;--snav:52px
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:light;scroll-padding-top:110px}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--canvas);color:var(--ink);font:400 17px/1.47 var(--text);letter-spacing:-.374px;font-feature-settings:"ss03";-webkit-font-smoothing:antialiased}
+html[lang=hi] *{letter-spacing:0!important}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--primary-focus);outline-offset:2px;border-radius:6px}
+h1,h2,h3,p{margin:0}
+
+/* type scale */
+.hero-display{font:600 56px/1.07 var(--display);letter-spacing:-.28px}
+.display-lg{font:600 40px/1.1 var(--display);letter-spacing:0}
+.display-md{font:600 34px/1.47 var(--display);letter-spacing:-.374px}
+.lead{font:400 28px/1.14 var(--display);letter-spacing:.196px;margin-top:14px}
+.lead-airy{font:300 24px/1.5 var(--display);letter-spacing:0}
+.tagline{font:600 21px/1.19 var(--display);letter-spacing:.231px}
+.caption{font:400 14px/1.43 var(--text);letter-spacing:-.224px}
+.fine{font:400 12px/1.4 var(--text);letter-spacing:-.12px;color:var(--ink80)}
+.strong{font-weight:600}
+html[lang=hi] .hero-display,html[lang=hi] .display-lg,html[lang=hi] .display-md{line-height:1.35}
+html[lang=hi] .lead,html[lang=hi] .tagline{line-height:1.45}
+html[lang=hi] body{line-height:1.7}
+
+/* buttons: primary pill, ghost pill, pearl capsule, circular chip */
+.btn{display:inline-block;border:1px solid transparent;border-radius:9999px;padding:11px 22px;background:var(--primary);color:#fff;font:400 17px/1.17 var(--text);letter-spacing:-.374px;text-align:center;transition:transform .15s var(--ease)}
+.btn.ghost{background:transparent;color:var(--primary);border-color:var(--primary)}
+.btn.sm{padding:6px 16px;font-size:14px;letter-spacing:-.224px}
+.tile.dark .btn.ghost{color:var(--primary-on-dark);border-color:var(--primary-on-dark)}
+.capsule{background:var(--pearl);color:var(--ink80);border:3px solid var(--divider);border-radius:11px;padding:1px 10px;font:400 14px/1.29 var(--text);letter-spacing:-.224px;transition:transform .15s var(--ease)}
+.icon-btn{width:44px;height:44px;border:0;border-radius:50%;background:var(--chip);color:var(--ink);display:grid;place-items:center;transition:transform .15s var(--ease)}
+.btn:active,.capsule:active,.icon-btn:active{transform:scale(.95)}
+.link{color:var(--primary)}
+a.link:hover,.card:hover .link{text-decoration:underline}
+.tile.dark .link,.dcard .link{color:var(--primary-on-dark)}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+
+/* global nav + frosted sub-nav */
+.gnav{position:sticky;top:0;z-index:60;height:var(--gnav);background:var(--black);color:var(--on-dark)}
+.gnav-in{max-width:1200px;height:100%;margin:0 auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between}
+.gnav-logo{font:600 14px/1 var(--display);letter-spacing:-.224px}
+.gnav-btn{background:none;border:0;padding:8px 0;color:var(--on-dark);font:400 12px/1 var(--text);letter-spacing:-.12px}
+.subnav{position:sticky;top:var(--gnav);z-index:50;height:var(--snav);background:rgba(245,245,247,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--hair-soft)}
+.subnav[hidden]{display:none}
+.subnav-in{max-width:1200px;height:100%;margin:0 auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.sn-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sn-right{display:flex;align-items:center;gap:16px;flex:none}
+.sn-link{background:none;border:0;padding:0;color:var(--ink);font:400 14px/1.29 var(--text);letter-spacing:-.224px}
+.sn-link:hover{color:var(--primary)}
+
+/* tiles: the colour change is the divider */
+#view{flex:1}
+#view.enter{animation:enter .4s var(--ease) both}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tile{padding:80px 22px}
+.tile.light{background:var(--canvas)}.tile.parch{background:var(--parchment)}.tile.dark{background:var(--tile1);color:var(--on-dark)}
+.center{text-align:center}
+.wrap{max-width:980px;margin:0 auto}.narrow{max-width:720px;margin:0 auto}.wide{max-width:1200px;margin:0 auto}
+.dim{color:var(--muted-dark);margin-top:12px}
+.dim-l{color:var(--ink80);margin-top:12px}
+
+/* search + cards */
+.searchbox{position:relative;max-width:520px;margin:24px auto 40px}
+.searchbox svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);pointer-events:none}
+.searchbox input{width:100%;height:44px;padding:12px 20px 12px 42px;border:1px solid var(--hair-soft);border-radius:9999px;background:var(--canvas);color:var(--ink);font:400 17px/1.2 var(--text);letter-spacing:-.374px;-webkit-appearance:none}
+.searchbox input::placeholder{color:var(--ink48)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;gap:6px;min-height:170px;padding:24px;background:var(--canvas);border:1px solid var(--hairline);border-radius:18px}
+.card .name{font:600 21px/1.19 var(--display);letter-spacing:.231px}
+html[lang=hi] .card .name{line-height:1.45}
+.card .cap2{color:var(--ink80)}
+.cfoot{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.more{margin-top:32px}
+.note{padding:22px;text-align:center;color:var(--ink80);background:var(--canvas);border:1px solid var(--hairline);border-radius:18px}
+.portrait{display:block;margin:0 auto 32px;width:160px;height:200px;object-fit:cover;border-radius:8px;box-shadow:var(--shadow)}
+.bio{margin:28px auto 0;max-width:720px;text-align:left}
+
+/* contents list */
+.toc{list-style:none;margin:28px 0 0;padding:0;background:var(--canvas);border:1px solid var(--hairline);border-radius:18px;overflow:hidden}
+.toc li+li{border-top:1px solid var(--hairline)}
+.toc a{display:grid;grid-template-columns:3rem 1fr auto;align-items:center;gap:8px;padding:16px 24px}
+.toc a:hover{background:var(--parchment)}
+.toc .num{color:var(--ink48);font-variant-numeric:tabular-nums}
+.toc .h{min-width:0;overflow-wrap:anywhere}
+.toc .seen .h{color:var(--ink48)}
+.toc .tag{color:var(--primary)}
+
+/* reading */
+.read{max-width:680px;margin:0 auto;padding:64px 22px 24px}
+.read .kicker{color:var(--ink80);margin-bottom:12px}
+.read h1{margin-bottom:40px;overflow-wrap:anywhere}
+.read .t{margin:0 0 1.15em;font:400 var(--fs)/1.7 var(--text);letter-spacing:-.011em}
+html[lang=hi] .read .t{line-height:2}
+.read .fallback{margin-bottom:24px;color:var(--ink80)}
+.pager{max-width:680px;margin:16px auto 0;padding:0 22px 80px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pcol{display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-width:0}
+.pcol.r{align-items:flex-end;text-align:right;grid-column:2}
+.pcol .caption{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink80)}
+.dcard{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:12px;padding:16px 20px;text-align:left;background:var(--tile2);border-radius:18px}
+.dcard .caption{color:var(--muted-dark)}
+
+/* contents drawer */
+.scrim{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;right:0;z-index:91;width:min(400px,100vw);display:flex;flex-direction:column;background:var(--canvas);border-left:1px solid var(--hair-soft);transform:translateX(102%);visibility:hidden;transition:transform .35s var(--ease),visibility 0s .35s}
+.drawer.open{transform:none;visibility:visible;transition:transform .35s var(--ease),visibility 0s}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 12px 24px}
+.dhead .tagline{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlist{list-style:none;margin:0;padding:8px 0 24px;overflow-y:auto;flex:1}
+.dlist a{display:grid;grid-template-columns:2.6rem 1fr;gap:6px;padding:12px 24px;line-height:1.35}
+.dlist a:hover{background:var(--parchment)}
+.dlist a.on{background:var(--parchment);color:var(--primary);font-weight:600}
+.dlist .num{color:var(--ink48);font-weight:400;font-variant-numeric:tabular-nums}
+
+.foot{background:var(--parchment);border-top:1px solid var(--hair-soft);padding:40px 22px calc(40px + env(safe-area-inset-bottom,0px))}
+
+@media (max-width:1068px){.hero-display{font-size:40px}}
+@media (max-width:735px){.tile{padding:48px 22px}.subnav .sn-right{gap:10px}.subnav.reader .sn-title{display:none}.subnav.reader .sn-right{width:100%;justify-content:space-between}.read{padding-top:40px}}
+@media (max-width:640px){.hero-display{font-size:34px}.display-lg{font-size:32px}.display-md{font-size:28px;line-height:1.25}.lead{font-size:21px;line-height:1.3}.lead-airy{font-size:20px}}
+@media (max-width:419px){.hero-display{font-size:28px}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-mode="browse">
+<nav class="gnav"><div class="gnav-in"><a class="gnav-logo" href="#/" id="logo">Agora</a><button class="gnav-btn" data-act="lang" id="lg"></button></div></nav>
+<div class="subnav" id="subnav" hidden><div class="subnav-in"><div class="sn-title tagline" id="sntitle"></div><div class="sn-right" id="snright"></div></div></div>
+<main id="view"></main>
+<footer class="foot"><div class="wide"><p class="fine" id="credit"></p></div></footer>
+
+<div class="scrim" id="scrim" data-act="closetoc"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="dhead"><b class="tagline" id="dtitle"></b>
+    <button class="icon-btn" data-act="closetoc" id="dclose"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+  <ol class="dlist" id="dlist"></ol>
+</aside>
+
+<script>
+const T={
+ en:{title:'Agora',hero:'Read the great philosophers.',lede:'Chapter by chapter, in English or Hindi.',browse:'Browse philosophers',searchBtn:'Search',
+  libTitle:'Philosophers',search:'Search a philosopher, e.g. Plato',books:'Books',viewBooks:'View books',back:'Back',
+  none:'Nothing matches that search. Try another spelling.',more:'Show more',read:'Read',chapters:'chapters',chapter:'Chapter',of:'of',
+  nobooks:'No books for this philosopher have been added yet.',contents:'Contents',by:'by',start:'Start reading',cont:'Continue reading',
+  lastRead:'Last read',prev:'Previous chapter',next:'Next chapter',close:'Close',done:'You finished this book',nextBook:'Read next, picked from your reading',
+  err:'Could not load this page. Check that the server is running.',fallback:'Hindi is not available for this text yet, showing English.',small:'A−',big:'A+',lang:'हिन्दी',
+  smallL:'Smaller text',bigL:'Larger text',credit:'Books come from Project Gutenberg and are in the public domain. Philosopher details come from Wikidata and Wikipedia.'},
+ hi:{title:'अगोरा',hero:'महान दार्शनिकों को पढ़ें।',lede:'अध्याय-दर-अध्याय, अंग्रेज़ी या हिंदी में।',browse:'दार्शनिक देखें',searchBtn:'खोजें',
+  libTitle:'दार्शनिक',search:'दार्शनिक खोजें, जैसे प्लेटो',books:'पुस्तकें',viewBooks:'पुस्तकें देखें',back:'वापस',
+  none:'इस खोज से कुछ नहीं मिला। दूसरी वर्तनी आज़माएँ।',more:'और दिखाएँ',read:'पढ़ें',chapters:'अध्याय',chapter:'अध्याय',of:'/',
+  nobooks:'इस दार्शनिक की कोई पुस्तक अभी जोड़ी नहीं गई है।',contents:'विषय-सूची',by:'लेखक:',start:'पढ़ना शुरू करें',cont:'आगे पढ़ें',
+  lastRead:'आख़िरी पढ़ा',prev:'पिछला अध्याय',next:'अगला अध्याय',close:'बंद करें',done:'आपने यह पुस्तक पूरी पढ़ ली',nextBook:'आगे पढ़ें, आपकी पढ़ाई के आधार पर',
+  err:'यह पृष्ठ लोड नहीं हो सका। जाँचें कि सर्वर चल रहा है।',fallback:'इस पाठ का हिंदी अनुवाद अभी उपलब्ध नहीं है, अंग्रेज़ी दिखा रहे हैं।',small:'अ−',big:'अ+',lang:'English',
+  smallL:'छोटा अक्षर',bigL:'बड़ा अक्षर',credit:'पुस्तकें Project Gutenberg से ली गई हैं और सार्वजनिक डोमेन में हैं। दार्शनिकों की जानकारी Wikidata और Wikipedia से है।'}
+};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let lang=store.get('agora.lang','en');if(!T[lang])lang='en';
+let fs=Math.min(1.7,Math.max(1,+store.get('agora.fs',1.2)||1.2));
+document.documentElement.style.setProperty('--fs',fs+'rem');
+const t=k=>T[lang][k],$=s=>document.querySelector(s),view=$('#view');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=u=>fetch('/api'+u+(u.includes('?')?'&':'?')+'lang='+lang).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* One fetch per book, so moving between chapters is instant for the contents list */
+const bookCache=new Map();
+async function getBook(id){
+  const k=id+lang;
+  if(!bookCache.has(k)){
+    const b=await api('/books/'+id);
+    if(!b.chapters?.length&&b.chapterCount)b.chapters=Array.from({length:b.chapterCount},(_,i)=>({n:i+1,heading:`${t('chapter')} ${i+1}`}));
+    bookCache.set(k,b);
+  }
+  return bookCache.get(k);
+}
+const seenOf=id=>store.get('agora.seen',{})[id]||[];
+const posOf=id=>store.get('agora.pos',{})[id];
+function mark(b,n){
+  const s=store.get('agora.seen',{}),a=s[b.id]||(s[b.id]=[]);if(!a.includes(n))a.push(n);store.set('agora.seen',s);
+  const p=store.get('agora.pos',{});p[b.id]=n;store.set('agora.pos',p);
+  store.set('agora.last',{id:b.id,n,title:b.title,author:b.author});
+}
+
+let nav=0,cur=null,lastFocus=null;
+function setSub(s){
+  const sn=$('#subnav');
+  if(!s){sn.hidden=true;return}
+  sn.hidden=false;sn.classList.toggle('reader',!!s.reader);
+  $('#sntitle').textContent=s.title;$('#snright').innerHTML=s.right;
+}
+function show(html,o={}){
+  document.body.dataset.mode=o.mode||'browse';
+  setSub(o.sub);
+  view.innerHTML=html;
+  view.classList.remove('enter');void view.offsetWidth;view.classList.add('enter');   // replays the soft entrance
+  window.scrollTo(0,0);
+}
+function chrome(){
+  document.documentElement.lang=lang;document.title=t('title')+' — Philosophy Library';
+  $('#logo').textContent=t('title');$('#lg').textContent=t('lang');$('#credit').textContent=t('credit');
+  $('#dclose').setAttribute('aria-label',t('close'));
+}
+const fail=()=>show(`<section class="tile light"><div class="narrow"><div class="note">${t('err')}</div></div></section>`);
+
+/* ---------- Home ---------- */
+const searchIcon='<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#7a7a7a" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>';
+async function home(tok){
+  const last=store.get('agora.last',null),hasLast=last&&last.id&&last.title;
+  show(`<section class="tile parch center"><div class="wrap"><h1 class="hero-display">${t('hero')}</h1><p class="lead">${t('lede')}</p>
+     <div class="cta-row"><button class="btn" data-act="browse">${t('browse')}</button><button class="btn ghost" data-act="focussearch">${t('searchBtn')}</button></div></div></section>
+   ${hasLast?`<section class="tile dark center"><div class="wrap"><h2 class="display-lg">${esc(last.title)}</h2><p class="tagline dim">${esc(last.author||'')} · ${t('chapter')} ${last.n}</p>
+     <div class="cta-row"><a class="btn" href="#/b/${esc(last.id)}/c/${last.n}">${t('cont')}</a></div></div></section>`:''}
+   <section class="tile light" id="lib"><div class="wide"><h2 class="display-md center">${t('libTitle')}</h2>
+     <div class="searchbox">${searchIcon}<input id="q" type="search" placeholder="${esc(t('search'))}" aria-label="${esc(t('search'))}" autocomplete="off"></div>
+     <div class="grid" id="g"></div><div id="m" class="center"></div></div></section>`);
+  let page=1,q='',timer;
+  const load=async reset=>{
+    const d=await api(`/philosophers?page=${page}&q=${encodeURIComponent(q)}`);
+    if(tok!==nav)return;
+    if(reset)$('#g').innerHTML='';
+    $('#g').insertAdjacentHTML('beforeend',d.items.map(p=>`<a class="card" href="#/p/${esc(p.id)}"><h3 class="name">${esc(p.name)}</h3><span class="caption cap2">${esc(p.years)}</span><span class="caption cap2">${esc(p.description||'')}</span><div class="cfoot"><span class="caption cap2">${p.bookCount} ${t('books')}</span><span class="link caption">${t('viewBooks')}</span></div></a>`).join(''));
+    if(reset&&!d.items.length)$('#g').innerHTML=`<div class="note" style="grid-column:1/-1">${t('none')}</div>`;
+    $('#m').innerHTML=d.hasMore?`<button class="btn ghost more" id="mb">${t('more')}</button>`:'';
+    if(d.hasMore)$('#mb').onclick=()=>{page++;load(false).catch(()=>{})};
+  };
+  $('#q').oninput=e=>{clearTimeout(timer);timer=setTimeout(()=>{q=e.target.value.trim();page=1;load(true).catch(()=>{})},250)};
+  await load(true);
+}
+
+/* ---------- Philosopher ---------- */
+async function philosopher(id,tok){
+  const p=await api('/philosophers/'+encodeURIComponent(id));
+  if(tok!==nav)return;
+  show(`<section class="tile light center"><div class="narrow">${p.image?`<img class="portrait" src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`:''}
+     <h1 class="hero-display">${esc(p.name)}</h1>
+     <p class="tagline dim-l">${esc(p.years)}${p.schools?.length?' · '+esc(p.schools.slice(0,3).join(', ')):''}</p>
+     <p class="lead-airy bio">${esc(p.bio||p.description||'')}</p></div></section>
+   <section class="tile parch"><div class="wide"><h2 class="display-md center">${t('books')}</h2><div style="height:32px"></div>
+     ${p.books.length?`<div class="grid">${p.books.map(b=>`<a class="card" href="#/b/${esc(b.id)}"><h3 class="name">${esc(b.title)}</h3><span class="caption cap2">${esc(b.subjects.slice(0,2).join(' · '))}</span><div class="cfoot"><span class="caption cap2">${b.chapterCount} ${t('chapters')}</span><span class="link caption">${t('read')}</span></div></a>`).join('')}</div>`:`<div class="note">${t('nobooks')}</div>`}
+   </div></section>`,{sub:{title:p.name,right:`<a class="sn-link" href="#/">${t('back')}</a>`}});
+}
+
+/* ---------- Book: table of contents ---------- */
+async function bookPage(id,tok){
+  const b=await getBook(id);
+  if(tok!==nav)return;
+  const seen=new Set(seenOf(id)),pos=posOf(id),n0=b.chapters[0]?.n||1;
+  const go=`#/b/${esc(id)}/c/${pos||n0}`,goLabel=pos?`${t('cont')} · ${t('chapter')} ${pos}`:t('start');
+  show(`<section class="tile light center"><div class="wrap"><h1 class="hero-display">${esc(b.title)}</h1>
+     <p class="tagline dim-l">${t('by')} <a class="link" href="#/p/${esc(b.philosopherId)}">${esc(b.author||'')}</a> · ${b.chapters.length} ${t('chapters')}</p>
+     <p class="lead-airy">${esc(b.description||'')}</p>
+     <div class="cta-row"><a class="btn" href="${go}">${goLabel}</a><button class="btn ghost" data-act="jumptoc">${t('contents')}</button></div></div></section>
+   <section class="tile parch" id="toc"><div class="narrow"><h2 class="display-md">${t('contents')}</h2>
+     <ol class="toc">${b.chapters.map(c=>`<li class="${seen.has(c.n)?'seen':''}"><a href="#/b/${esc(id)}/c/${c.n}"><span class="num">${c.n}</span><span class="h">${esc(c.heading)}</span><span class="tag caption">${c.n===pos?t('lastRead'):''}</span></a></li>`).join('')}</ol></div></section>`,
+   {sub:{title:b.title,right:`<a class="sn-link" href="#/p/${esc(b.philosopherId)}">${t('back')}</a><a class="btn sm" href="${go}">${pos?t('cont'):t('start')}</a>`}});
+}
+
+/* ---------- Chapter ---------- */
+async function chapter(id,n,tok){
+  const [b,c]=await Promise.all([getBook(id),api(`/books/${encodeURIComponent(id)}/chapters/${n}`)]);
+  if(tok!==nav)return;
+  const total=c.total||b.chapters.length,H=x=>b.chapters.find(k=>k.n===x)?.heading||`${t('chapter')} ${x}`;
+  mark(b,n);cur={id,n,total,b};
+  const prev=n>1?`<div class="pcol"><a class="btn ghost" href="#/b/${esc(id)}/c/${n-1}">${t('prev')}</a><span class="caption">${esc(H(n-1))}</span></div>`:'<div></div>';
+  const next=n<total?`<div class="pcol r"><a class="btn" href="#/b/${esc(id)}/c/${n+1}">${t('next')}</a><span class="caption">${esc(H(n+1))}</span></div>`:'';
+  show(`<article class="read">
+     <p class="kicker caption">${t('chapter')} ${n} ${t('of')} ${total}</p>
+     <h1 class="display-lg">${esc(c.heading)}</h1>
+     ${lang==='hi'&&c.lang!=='hi'?`<p class="fallback caption">${t('fallback')}</p>`:''}
+     ${c.paragraphs.map(x=>`<p class="t">${esc(x)}</p>`).join('')}
+   </article>
+   <nav class="pager">${prev}${next}</nav><div id="e"></div>`,
+   {mode:'reading',sub:{reader:true,title:b.title,right:`<a class="sn-link" href="#/b/${esc(id)}">${t('back')}</a><button class="sn-link" data-act="toc">${t('contents')}</button>
+     <button class="capsule" data-act="fm" aria-label="${t('smallL')}">${t('small')}</button><button class="capsule" data-act="fp" aria-label="${t('bigL')}">${t('big')}</button>
+     ${n<total?`<a class="btn sm" href="#/b/${esc(id)}/c/${n+1}">${t('next')}</a>`:''}`}});
+  if(n>=total)await finish(b,tok);
+}
+
+async function finish(b,tok){
+  const f=store.get('agora.fin',[]);if(!f.includes(b.id)){f.push(b.id);store.set('agora.fin',f)}
+  let recs=[];try{recs=await api('/recommend?read='+encodeURIComponent(f.join(',')))}catch{}
+  if(tok!==nav||!$('#e'))return;
+  $('#e').innerHTML=`<section class="tile dark center"><div class="narrow"><h2 class="display-lg">${t('done')}</h2><p class="tagline dim">${t('nextBook')}</p>
+    <div style="margin-top:28px">${recs.length?recs.map(r=>`<a class="dcard" href="#/b/${esc(r.id)}"><div><span class="strong">${esc(r.title)}</span><div class="caption">${esc(r.author||'')}</div></div><span class="link">${t('read')}</span></a>`).join(''):`<a class="btn ghost" href="#/">${t('browse')}</a>`}</div></div></section>`;
+}
+
+/* ---------- Contents drawer (inside the reader) ---------- */
+function openToc(){
+  if(!cur)return;
+  lastFocus=document.activeElement;
+  $('#dtitle').textContent=cur.b.title;
+  $('#dlist').innerHTML=cur.b.chapters.map(c=>`<li><a href="#/b/${esc(cur.id)}/c/${c.n}" class="${c.n===cur.n?'on':''}"${c.n===cur.n?' aria-current="page"':''}><span class="num">${c.n}</span><span>${esc(c.heading)}</span></a></li>`).join('');
+  $('#scrim').classList.add('open');$('#drawer').classList.add('open');$('#drawer').setAttribute('aria-hidden','false');
+  $('#dlist .on')?.scrollIntoView({block:'center'});$('#dclose').focus();
+}
+function closeToc(){
+  if(!$('#drawer').classList.contains('open'))return;
+  $('#scrim').classList.remove('open');$('#drawer').classList.remove('open');$('#drawer').setAttribute('aria-hidden','true');
+  lastFocus&&lastFocus.focus&&lastFocus.focus();
+}
+
+/* ---------- Events ---------- */
+function setFs(d){fs=Math.min(1.7,Math.max(1,+(fs+d).toFixed(2)));store.set('agora.fs',fs);document.documentElement.style.setProperty('--fs',fs+'rem')}
+const scrollTo_=sel=>$(sel)?.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'});
+const actions={
+  lang(){lang=lang==='en'?'hi':'en';store.set('agora.lang',lang);route()},
+  fm:()=>setFs(-.1),fp:()=>setFs(.1),toc:openToc,closetoc:closeToc,
+  browse:()=>scrollTo_('#lib'),
+  focussearch(){scrollTo_('#lib');$('#q')?.focus({preventScroll:true})},
+  jumptoc:()=>scrollTo_('#toc')
+};
+document.addEventListener('click',e=>{
+  if(e.target.closest('.dlist a')){closeToc();return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  actions[a.dataset.act]?.();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeToc();
+  if(!cur||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;
+  if(e.key==='ArrowRight'&&cur.n<cur.total)location.hash=`#/b/${cur.id}/c/${cur.n+1}`;
+  if(e.key==='ArrowLeft'&&cur.n>1)location.hash=`#/b/${cur.id}/c/${cur.n-1}`;
+});
+
+async function route(){
+  const tok=++nav;closeToc();cur=null;chrome();
+  const [,k,id,c,n]=location.hash.split('/');
+  try{
+    if(k==='p')await philosopher(id,tok);
+    else if(k==='b'&&c==='c'&&+n>0)await chapter(id,+n,tok);
+    else if(k==='b')await bookPage(id,tok);
+    else await home(tok);
+  }catch{ if(tok===nav)fail() }
+}
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
